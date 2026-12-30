@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Teta — Aura Creative Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Plus Jakarta Sans & Inter Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        auraBg: '#f6f7fb',
+                        ink: '#1e293b',
+                        softSlate: '#64748b',
+                        iris: '#6366f1',
+                        peach: '#fb7185',
+                        skyMint: '#0ea5e9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f6f7fb;
+            color: #1e293b;
+            margin: 0;
+            height: 100dvh;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 88% 18%, rgba(251, 113, 133, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.12) 0%, transparent 45%);
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.25);
+            border-radius: 999px;
+        }
+
+        .aura-glass {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 35px -15px rgba(30, 41, 59, 0.08);
+        }
+
+        .aura-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 4px 18px -6px rgba(30, 41, 59, 0.06);
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .aura-card:hover {
+            background: #ffffff;
+            border-color: rgba(99, 102, 241, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px -10px rgba(99, 102, 241, 0.18);
+        }
+
+        .mode-btn {
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.45);
+        }
+        .mode-btn.active i {
+            color: #ffffff !important;
+        }
+
+        .aura-gradient-text {
+            background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 52%, #f43f5e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .aura-orb {
+            background: linear-gradient(135deg, #6366f1, #38bdf8, #fb7185);
+            box-shadow: 0 12px 32px -8px rgba(99, 102, 241, 0.45);
+            animation: floatOrb 5s ease-in-out infinite;
+        }
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .msg-anim {
+            animation: msgIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .mic-recording {
+            background: #f43f5e !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.18);
+        }
+
+        .prompt-shell:focus-within {
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.22);
+        }
+    </style>
+</head>
+<body class="flex h-[100dvh] w-full overflow-hidden">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold shadow-xl flex items-center gap-2">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-sky-400"></i>
+        <span id="toastMsg">Done</span>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/25 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[285px] max-w-[85vw] h-full aura-glass border-r border-white/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-250 ease-out shrink-0">
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-slate-200/70 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl aura-orb text-white flex items-center justify-center font-display font-extrabold text-lg">
+                    T
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight leading-none aura-gradient-text">Teta</h1>
+                    <p class="text-[11px] font-medium text-softSlate mt-1">Aura Creative Studio</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-ink">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="p-4 space-y-2 border-b border-slate-200/70">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-softSlate px-1 mb-2">Studio Modes</div>
+            <button onclick="switchMode('chat')" id="btn-mode-chat" class="mode-btn active w-full py-2.5 px-3.5 rounded-2xl bg-white/60 hover:bg-white text-sm font-semibold text-ink flex items-center gap-3">
+                <i class="fa-solid fa-comment-dots w-5 text-iris"></i>
+                <span>Smart Chat</span>
+            </button>
+            <button onclick="switchMode('image')" id="btn-mode-image" class="mode-btn w-full py-2.5 px-3.5 rounded-2xl bg-white/60 hover:bg-white text-sm font-semibold text-ink flex items-center gap-3">
+                <i class="fa-solid fa-wand-magic-sparkles w-5 text-peach"></i>
+                <span>Image Studio</span>
+            </button>
+            <button onclick="switchMode('video')" id="btn-mode-video" class="mode-btn w-full py-2.5 px-3.5 rounded-2xl bg-white/60 hover:bg-white text-sm font-semibold text-ink flex items-center gap-3">
+                <i class="fa-solid fa-clapperboard w-5 text-skyMint"></i>
+                <span>Video Studio</span>
+            </button>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-softSlate px-1">Inspiration</div>
+            <button onclick="useQuickPrompt('Write a punchy launch tagline for a modern coffee brand', 'chat')" class="w-full text-left p-3 rounded-2xl aura-card text-xs font-medium text-ink leading-relaxed">
+                ☕ Brand tagline for a coffee shop
+            </button>
+            <button onclick="useQuickPrompt('Minimalist isometric architectural house floating in bright blue sky, studio lighting', 'image')" class="w-full text-left p-3 rounded-2xl aura-card text-xs font-medium text-ink leading-relaxed">
+                🎨 Isometric floating house
+            </button>
+            <button onclick="useQuickPrompt('Slow drone shot moving over misty pine mountains at sunrise, cinematic 4k', 'video')" class="w-full text-left p-3 rounded-2xl aura-card text-xs font-medium text-ink leading-relaxed">
+                🎬 Drone shot over misty mountains
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="p-4 border-t border-slate-200/70 text-[11px] font-semibold text-softSlate flex items-center justify-between">
+            <span class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Ready
+            </span>
+            <span class="font-display text-ink">AURA v3.0</span>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 px-4 sm:px-6 aura-glass border-b border-white/80 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar(true)" class="lg:hidden w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-ink">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <span id="modeIndicatorDot" class="w-2.5 h-2.5 rounded-full bg-iris"></span>
+                    <h2 id="currentModeTitle" class="font-display font-bold text-base text-ink">Teta — Smart Chat</h2>
+                </div>
+            </div>
+            <button onclick="clearWorkspace()" class="px-3.5 py-1.5 rounded-xl bg-white/80 hover:bg-rose-50 border border-slate-200/90 hover:border-rose-200 text-xs font-semibold text-softSlate hover:text-rose-600 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>Clear</span>
+            </button>
+        </header>
+
+        <!-- Content Area -->
+        <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+            <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto space-y-5">
+                <div class="w-20 h-20 rounded-3xl aura-orb flex items-center justify-center text-white">
+                    <i class="fa-solid fa-sparkles text-3xl"></i>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-3xl font-display font-extrabold tracking-tight aura-gradient-text">Welcome to Teta</h3>
+                    <p class="text-sm text-softSlate font-medium leading-relaxed">
+                        A calm, airy creative studio to chat, generate real images, and design cinematic video scenes.
+                    </p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                    <button onclick="switchMode('chat')" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/25 hover:brightness-105 transition">Start Chat</button>
+                    <button onclick="switchMode('image')" class="px-4 py-2 rounded-2xl aura-card text-ink text-xs font-semibold">Image Studio</button>
+                    <button onclick="switchMode('video')" class="px-4 py-2 rounded-2xl aura-card text-ink text-xs font-semibold">Video Studio</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Prompt Bar -->
+        <div class="p-3 sm:p-5 aura-glass border-t border-white/80 shrink-0">
+            <form id="promptForm" onsubmit="handleSubmit(event)" class="max-w-4xl mx-auto flex items-center gap-2 bg-white/95 border border-slate-200 prompt-shell rounded-2xl p-2 shadow-sm transition">
+                <button type="button" id="voiceBtn" onclick="toggleVoiceRecording()" title="Voice input" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-indigo-50 text-softSlate hover:text-iris flex items-center justify-center transition shrink-0">
+                    <i id="voiceIcon" class="fa-solid fa-microphone"></i>
+                </button>
+                <input type="text" id="promptInput" autocomplete="off" placeholder="Ask Teta anything..." class="flex-1 bg-transparent px-2 py-2 text-sm font-medium text-ink placeholder-slate-400 focus:outline-none">
+                <button type="submit" id="sendBtn" class="px-5 h-10 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 hover:brightness-105 text-white font-semibold text-sm flex items-center justify-center gap-2 shrink-0 shadow-md shadow-indigo-500/25 transition">
+                    <i id="sendBtnIcon" class="fa-solid fa-paper-plane"></i>
+                    <span id="sendBtnLabel" class="hidden sm:inline">Send</span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        let currentMode = 'chat';
+        let isRecording = false;
+        let recognition = null;
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').className = isError
+                ? 'fa-solid fa-triangle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-check text-sky-400';
+            toast.classList.remove('hidden');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function toggleMobileSidebar(open) {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+            document.getElementById('sidebarBackdrop').classList.toggle('hidden', !open);
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-mode-' + mode)?.classList.add('active');
+
+            const title = document.getElementById('currentModeTitle');
+            const dot = document.getElementById('modeIndicatorDot');
+            const input = document.getElementById('promptInput');
+            const sendLabel = document.getElementById('sendBtnLabel');
+            const sendIcon = document.getElementById('sendBtnIcon');
+
+            if (mode === 'chat') {
+                title.textContent = 'Teta — Smart Chat';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-iris';
+                input.placeholder = 'Ask Teta anything...';
+                sendLabel.textContent = 'Send';
+                sendIcon.className = 'fa-solid fa-paper-plane';
+            } else if (mode === 'image') {
+                title.textContent = 'Teta — Image Studio';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-peach';
+                input.placeholder = 'Describe the image you want to create...';
+                sendLabel.textContent = 'Generate';
+                sendIcon.className = 'fa-solid fa-wand-magic-sparkles';
+            } else {
+                title.textContent = 'Teta — Video Studio';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-skyMint';
+                input.placeholder = 'Describe the video scene...';
+                sendLabel.textContent = 'Create';
+                sendIcon.className = 'fa-solid fa-clapperboard';
+            }
+            toggleMobileSidebar(false);
+        }
+
+        function useQuickPrompt(text, mode = 'chat') {
+            switchMode(mode);
+            document.getElementById('promptInput').value = text;
+            document.getElementById('promptInput').focus();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function toggleVoiceRecording() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceIcon = document.getElementById('voiceIcon');
+            const input = document.getElementById('promptInput');
+
+            if (!SpeechRecognition) {
+                showToast('Voice input requires Chrome or Edge', true);
+                return;
+            }
+            if (isRecording && recognition) {
+                recognition.stop();
+                return;
+            }
+            try {
+                recognition = new SpeechRecognition();
+                recognition.lang = 'en-US';
+                recognition.interimResults = true;
+                recognition.continuous = false;
+                recognition.onstart = () => {
+                    isRecording = true;
+                    voiceBtn.classList.add('mic-recording');
+                    voiceIcon.className = 'fa-solid fa-stop';
+                    showToast('Listening...');
+                };
+                recognition.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    input.value = transcript;
+                };
+                recognition.onerror = (event) => showToast('Mic error: ' + event.error, true);
+                recognition.onend = () => {
+                    isRecording = false;
+                    voiceBtn.classList.remove('mic-recording');
+                    voiceIcon.className = 'fa-solid fa-microphone';
+                };
+                recognition.start();
+            } catch (err) {
+                isRecording = false;
+                voiceBtn.classList.remove('mic-recording');
+                voiceIcon.className = 'fa-solid fa-microphone';
+            }
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('promptInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            document.getElementById('welcomeScreen')?.classList.add('hidden');
+
+            const container = document.getElementById('messagesContainer');
+            const userBubble = document.createElement('div');
+            userBubble.className = 'flex justify-end msg-anim';
+            userBubble.innerHTML = `<div class="max-w-[82%] px-4 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white shadow-md shadow-indigo-500/20 text-sm font-medium">${escapeHtml(text)}</div>`;
+            container.appendChild(userBubble);
+
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            if (currentMode === 'chat') {
+                runChat(text);
+            } else if (currentMode === 'image') {
+                runImageStudio(text);
+            } else {
+                runVideoStudio(text);
+            }
+        }
+
+        async function runChat(prompt) {
+            const container = document.getElementById('messagesContainer');
+            const loadingId = 'chat-load-' + Date.now();
+            container.insertAdjacentHTML('beforeend', `
+                <div id="${loadingId}" class="flex justify-start msg-anim">
+                    <div class="max-w-[82%] px-4 py-3 rounded-2xl aura-card text-sm text-softSlate flex items-center gap-2">
+                        <i class="fa-solid fa-circle-notch fa-spin text-iris"></i>
+                        <span>Thinking...</span>
+                    </div>
+                </div>
+            `);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+                document.getElementById(loadingId)?.remove();
+                const reply = (data.reply || 'No response received.').replace(/\n/g, '<br>');
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="flex justify-start msg-anim">
+                        <div class="max-w-[82%] px-4 py-3 rounded-2xl aura-card text-sm text-ink leading-relaxed">
+                            ${reply}
+                        </div>
+                    </div>
+                `);
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="flex justify-start msg-anim">
+                        <div class="max-w-[82%] px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-600">
+                            Error: ${escapeHtml(err.message)}
+                        </div>
+                    </div>
+                `);
+                showToast('Connection failed', true);
+            }
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function runImageStudio(prompt) {
+            const container = document.getElementById('messagesContainer');
+            const loadingId = 'img-load-' + Date.now();
+            container.insertAdjacentHTML('beforeend', `
+                <div id="${loadingId}" class="flex justify-start msg-anim">
+                    <div class="max-w-md w-full p-4 rounded-2xl aura-card space-y-3">
+                        <div class="flex items-center gap-2 font-display font-bold text-sm text-peach">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            <span>Generating your image...</span>
+                        </div>
+                        <div class="w-full h-56 rounded-xl bg-slate-100 animate-pulse flex items-center justify-center text-slate-400">
+                            <i class="fa-solid fa-image text-3xl"></i>
+                        </div>
+                    </div>
+                </div>
+            `);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch('/api/image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+                document.getElementById(loadingId)?.remove();
+
+                if (data.imageUrl) {
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="flex justify-start msg-anim">
+                            <div class="max-w-md w-full p-3 rounded-2xl aura-card space-y-3">
+                                <div class="rounded-xl overflow-hidden border border-slate-200/80 bg-slate-50">
+                                    <img src="${data.imageUrl}" alt="${escapeHtml(prompt)}" class="w-full h-auto object-cover block">
+                                </div>
+                                <div class="flex items-center justify-between gap-2 px-1">
+                                    <span class="text-[11px] font-medium text-softSlate truncate">${escapeHtml(prompt)}</span>
+                                    <a href="${data.imageUrl}" download="teta-image-${Date.now()}.png" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-xs font-semibold hover:brightness-105 transition shrink-0 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-download"></i>
+                                        <span>Save</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    throw new Error('No image returned from server.');
+                }
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="flex justify-start msg-anim">
+                        <div class="max-w-md p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-600">
+                            Image generation error: ${escapeHtml(err.message)}
+                        </div>
+                    </div>
+                `);
+                showToast('Could not generate image', true);
+            }
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function runVideoStudio(prompt) {
+            const container = document.getElementById('messagesContainer');
+            container.insertAdjacentHTML('beforeend', `
+                <div class="flex justify-start msg-anim">
+                    <div class="max-w-md w-full p-4 rounded-2xl aura-card space-y-3">
+                        <div class="flex items-center gap-2 font-display font-bold text-sm text-ink">
+                            <i class="fa-solid fa-clapperboard text-skyMint"></i>
+                            <span>Video Scene Prepared</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-auraBg border border-slate-200/80 text-xs font-medium text-ink">${escapeHtml(prompt)}</div>
+                        <p class="text-[11px] text-softSlate">Connect a video endpoint (such as Veo, Runway, or Fal.ai) in your backend to generate video clips.</p>
+                    </div>
+                </div>
+            `);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearWorkspace() {
+            document.getElementById('messagesContainer').innerHTML = `
+                <div id="welcomeScreen" class="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto space-y-5">
+                    <div class="w-20 h-20 rounded-3xl aura-orb flex items-center justify-center text-white">
+                        <i class="fa-solid fa-sparkles text-3xl"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-3xl font-display font-extrabold tracking-tight aura-gradient-text">Welcome to Teta</h3>
+                        <p class="text-sm text-softSlate font-medium leading-relaxed">A calm, airy creative studio to chat, generate real images, and design cinematic video scenes.</p>
+                    </div>
+                </div>
+            `;
+            showToast('Workspace cleared');
+        }
+    </script>
+</body>
+</html>
